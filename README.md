@@ -71,6 +71,16 @@ dotnet run
 
 The API starts on the URL printed in the console (typically `https://localhost:7xxx`). Swagger UI is available at `/swagger` in development.
 
+## Screenshots
+
+Swagger UI, with the **Authorize** button for the JWT and the Admin endpoints:
+
+![Swagger UI showing the Admin endpoints and the Authorize button](docs/screenshots/swagger-admin.png)
+
+The Doctor and Lab Technician endpoints:
+
+![Swagger UI showing the Doctor and Lab Technician endpoints](docs/screenshots/swagger-doctor-lab.png)
+
 ## Authentication
 
 1. `POST /api/Logins/login` with valid credentials returns a JWT.
