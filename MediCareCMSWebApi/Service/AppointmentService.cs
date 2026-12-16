@@ -28,9 +28,9 @@ namespace MediCareCMSWebApi.Service
             return _repository.ScheduleAppointmentAsync(appointment);
         }
 
-        public Task<bool> UpdateAppointmentAsync(int AppointmentId,Appointment appointment)
+        public Task<bool> UpdateAppointmentAsync(int appointmentId, AppointmentUpdateViewModel update)
         {
-            return _repository.UpdateAppointmentAsync(AppointmentId, appointment);
+            return _repository.UpdateAppointmentAsync(appointmentId, update);
         }
 
         public Task<bool> DeleteAppointmentAsync(int appointmentId)

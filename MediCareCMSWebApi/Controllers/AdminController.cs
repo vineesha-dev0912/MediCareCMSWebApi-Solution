@@ -7,6 +7,7 @@ namespace ClinicalManagementSystem.Controllers
 {
     [ApiController]
     [Route("api/admin")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Admin")]
     public class AdminController : ControllerBase
     {
         private readonly IUserService _userService;
@@ -21,6 +22,7 @@ namespace ClinicalManagementSystem.Controllers
         public ActionResult<List<UserViewModel>> GetAllUsers()
         {
             var users = _userService.GetAllUsers();
+            foreach (var u in users) u.Password = string.Empty; // never send passwords back
             return Ok(users);
         }
         #endregion
@@ -62,7 +64,6 @@ namespace ClinicalManagementSystem.Controllers
         [HttpPut("UpdateStaff/{id}")]
         public IActionResult UpdateStaff(int id, [FromBody] UserInputModel userInput)
         {
-            Console.Write("jabvhd", userInput);
             if (userInput == null)
                 return BadRequest("Staff details are required.");
 
@@ -92,6 +93,7 @@ namespace ClinicalManagementSystem.Controllers
             var user = _userService.GetUserById(id);
             if (user == null) return NotFound();
 
+            user.Password = string.Empty; // never send passwords back
             return Ok(user);
         }
 

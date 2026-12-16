@@ -7,6 +7,6 @@ namespace MediCareCMSWebApi.Repository
 
         //select user details by using username and password
 
-        public User ValidateUser(string username, string password);
+        public User? ValidateUser(string username, string password);
     }
 }

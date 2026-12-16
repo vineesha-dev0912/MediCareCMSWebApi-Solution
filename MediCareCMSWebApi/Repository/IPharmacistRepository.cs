@@ -43,6 +43,9 @@ namespace MediCareCMSWebApi.Repository
 
         Task<PrescribedMedicine?> GetPrescribedMedicineByIdAsync(int id);
 
+        /// <summary>Marks the medicine issued and takes 1 from stock, atomically. False if already issued or out of stock.</summary>
+        Task<bool> IssueMedicineAsync(int prescribedMedicineId);
+
         Task<List<PharmacyBillHistoryViewModel>> GetAllPharmacyBillsAsync();
 
         Task UpdatePrescribedMedicineAsync(PrescribedMedicine prescribedMedicine);

@@ -40,6 +40,11 @@ namespace MediCareCMSWebApi.Controllers
         [HttpGet("appointments/{doctorId}")]
         public async Task<IActionResult> GetDoctorAppointments(int doctorId)
         {
+            // A doctor may only read their own schedule (the id comes from the login token).
+            var tokenDoctorId = User.FindFirst("doctorId")?.Value;
+            if (!int.TryParse(tokenDoctorId, out var ownId) || ownId != doctorId)
+                return Forbid();
+
             var appointments = await _appointmentService.GetAppointmentsForDoctorAsync(doctorId);
             return Ok(appointments);
         }
@@ -77,7 +82,7 @@ namespace MediCareCMSWebApi.Controllers
         }
 
         // 🔹 5. View Prescription for Appointment
-        [HttpGet("prescription/{appointmentId}")]
+        [HttpGet("prescription/{appointmentNumber}")]
         public async Task<IActionResult> GetPrescriptionByAppointmentId(string appointmentNumber)
         {
             var prescription = await _doctorService.GetPrescriptionByAppointmentNumberAsync(appointmentNumber);

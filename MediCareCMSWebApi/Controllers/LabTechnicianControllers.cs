@@ -8,6 +8,7 @@ using static MediCareCMSWebApi.ViewModel.LabTechnicianViewModels;
 namespace MediCareCMSWebApi.Controllers
 {
     [Route("api/LabTechnician")]
+    [Microsoft.AspNetCore.Authorization.Authorize]
     [ApiController]
     public class LabTechnicianControllers : ControllerBase
     {
@@ -19,6 +20,7 @@ namespace MediCareCMSWebApi.Controllers
         }
 
         #region Add Lab Test
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpPost("add-lab-test")]
         public async Task<IActionResult> AddLabTest([FromBody] AddLabTestViewModel model)
         {
@@ -31,6 +33,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region View All Lab Tests
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Doctor,Admin")]
         [HttpGet("all-lab-tests")]
         public async Task<IActionResult> GetAllLabTests([FromQuery] ViewAllLabTestsViewModel model)
         {
@@ -40,6 +43,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region Get Lab Test By Id
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpGet("labtest/{id}")]
         public async Task<IActionResult> GetLabTestById(int id)
         {
@@ -51,6 +55,7 @@ namespace MediCareCMSWebApi.Controllers
         }
         #endregion
         #region Get Lab Test By Id
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpGet("labBill/{id}")]
         public async Task<IActionResult> GetBillById(int id)
         {
@@ -63,6 +68,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region Assign Lab Test to Patient
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpPost("assign-lab-test")]
         public async Task<IActionResult> AssignLabTest([FromBody] AssignLabTestViewModel model)
         {
@@ -75,6 +81,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region View Patient Lab History
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpGet("patient-lab-history/{patientId}")]
         public async Task<IActionResult> GetPatientLabHistory(int patientId)
         {
@@ -83,6 +90,7 @@ namespace MediCareCMSWebApi.Controllers
         }
         #endregion
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpPost("generate-lab-bill")]
         public async Task<IActionResult> GenerateLabBill([FromBody] LabBillViewModel billModel)
         {
@@ -96,6 +104,7 @@ namespace MediCareCMSWebApi.Controllers
 
 
         #region View All Prescribed Lab Tests
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpGet("alllabtests")]
         public async Task<IActionResult> GetAllPrescribedLabTests()
         {
@@ -105,6 +114,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region Update Test Result
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpPut("update-test-result/{id}")]
         public async Task<IActionResult> UpdateTestResult(int id, [FromBody] UpdateTestResultViewModel model)
         {
@@ -121,6 +131,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region history
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "LabTechnician,Admin")]
         [HttpGet("history")]
         public async Task<IActionResult> GetTestResultHistory()
         {

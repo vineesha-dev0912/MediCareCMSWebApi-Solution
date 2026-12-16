@@ -98,6 +98,34 @@ namespace MediCareCMSWebApi.Repository
                 .FirstOrDefaultAsync(pm => pm.PmedicineId == id);
         }
 
+        public async Task<bool> IssueMedicineAsync(int prescribedMedicineId)
+        {
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var pm = await _context.PrescribedMedicines
+                .Where(x => x.PmedicineId == prescribedMedicineId)
+                .Select(x => new { x.MedicineId, x.IsIssued })
+                .FirstOrDefaultAsync();
+            if (pm == null || pm.IsIssued) return false;
+
+            // One conditional UPDATE: it only succeeds while stock is left, so two pharmacists
+            // issuing the last unit at the same time cannot both succeed.
+            var stockRows = await _context.MedicineInventories
+                .Where(m => m.MedicineId == pm.MedicineId && m.Quantity > 0)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(m => m.Quantity, m => m.Quantity - 1)
+                    .SetProperty(m => m.Availability, m => m.Quantity - 1 > 0));
+            if (stockRows == 0) return false;
+
+            var issuedRows = await _context.PrescribedMedicines
+                .Where(x => x.PmedicineId == prescribedMedicineId && !x.IsIssued)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsIssued, true));
+            if (issuedRows == 0) return false; // transaction is rolled back on dispose: stock is restored
+
+            await tx.CommitAsync();
+            return true;
+        }
+
         public async Task UpdatePrescribedMedicineAsync(PrescribedMedicine prescribedMedicine)
         {
             _context.PrescribedMedicines.Update(prescribedMedicine);

@@ -15,6 +15,12 @@ namespace MediCareCMSWebApi
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // The JWT key is not stored in the repo: use `dotnet user-secrets set "Jwt:Key" "<32+ chars>"`
+            // locally, or the Jwt__Key environment variable on a server.
+            var jwtKey = builder.Configuration["Jwt:Key"];
+            if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+                throw new InvalidOperationException("Jwt:Key is missing or shorter than 32 characters. Set it with user-secrets or the Jwt__Key environment variable.");
+
             // Add services to the container.
             builder.Services.AddControllers().AddJsonOptions(options =>
             {

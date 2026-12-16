@@ -1,5 +1,6 @@
 ﻿using MediCareCMSWebApi.Models;
 using MediCareCMSWebApi.Service;
+using MediCareCMSWebApi.ViewModel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
@@ -11,84 +12,79 @@ namespace MediCareCMSWebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class LoginsController : Controller
+    public class LoginsController : ControllerBase
     {
         private readonly ILoginService _loginService;
         private readonly IConfiguration _configuration;
+        private readonly MediCareDbContext _context;
 
-        public LoginsController(ILoginService loginService, IConfiguration configuration)
+        public LoginsController(ILoginService loginService, IConfiguration configuration, MediCareDbContext context)
         {
             _loginService = loginService;
             _configuration = configuration;
+            _context = context;
         }
 
+        // POST api/Logins  { "username": "...", "password": "..." }
+        // (was GET api/Logins/{username}/{password}: that put the password in the URL and in server logs)
         [AllowAnonymous]
-        [HttpGet("{username}/{password}")]
-        public IActionResult Login(string username, string password)
+        [HttpPost]
+        public IActionResult Login([FromBody] LoginRequest request)
         {
-            IActionResult response = Unauthorized();
-            User dbUser = _loginService.AuthenticateUser(username, password);
+            var dbUser = _loginService.AuthenticateUser(request.Username, request.Password);
+            if (dbUser == null)
+                return Unauthorized(new { message = "Invalid username or password" });
 
-            if (dbUser != null)
+            int? doctorId = null;
+            int? pharmacistId = null;
+
+            if (string.Equals(dbUser.RoleName, "Doctor", StringComparison.OrdinalIgnoreCase))
             {
-                // Default null in case not a doctor
-                int? doctorId = null;
-                int? pharmacistId = null;
-
-                // If this user is a doctor, fetch doctorId
-                if (dbUser.RoleName.Equals("Doctor", StringComparison.OrdinalIgnoreCase))
-                {
-                    // Example: if you have a Doctors table linked by Username
-                    using (var context = new MediCareDbContext())
-                    {
-                        doctorId = context.Doctors
-                            .Where(d => d.Username == dbUser.Username) // adjust match column
-                            .Select(d => d.DoctorId)
-                            .FirstOrDefault();
-                        pharmacistId = context.Pharmacists
-                            .Where(p => p.Username == dbUser.Username) // adjust match column
-                            .Select(p => p.PharmacistId)
-                            .FirstOrDefault();
-                    }
-                }
-
-                var tokenString = GenerateJWTToken(dbUser);
-
-                response = Ok(new
-                {
-                    uName = dbUser.Username,
-                    roleId = dbUser.RoleId,
-                    doctorId = doctorId, // include here
-                    pharmacistId = pharmacistId, // include here
-                    token = tokenString
-                });
+                doctorId = _context.Doctors
+                    .Where(d => d.Username == dbUser.Username)
+                    .Select(d => (int?)d.DoctorId)
+                    .FirstOrDefault();
+            }
+            else if (string.Equals(dbUser.RoleName, "Pharmacist", StringComparison.OrdinalIgnoreCase))
+            {
+                pharmacistId = _context.Pharmacists
+                    .Where(p => p.Username == dbUser.Username)
+                    .Select(p => (int?)p.PharmacistId)
+                    .FirstOrDefault();
             }
 
-            return response;
+            return Ok(new
+            {
+                uName = dbUser.Username,
+                roleId = dbUser.RoleId,
+                doctorId,
+                pharmacistId,
+                token = GenerateJWTToken(dbUser, doctorId)
+            });
         }
 
-
-        private object GenerateJWTToken(User dbUser)
+        private string GenerateJWTToken(User dbUser, int? doctorId)
         {
-            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]));
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var claims = new[]
+            var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.Name, dbUser.Username),
                 new Claim(ClaimTypes.Role, dbUser.RoleId.ToString()),
-                new Claim(ClaimTypes.Role, dbUser.RoleName)// Assuming RoleId is like "Admin", "Doctor", etc.
+                new Claim(ClaimTypes.Role, dbUser.RoleName ?? "Unknown")
             };
+            if (doctorId.HasValue)
+                claims.Add(new Claim("doctorId", doctorId.Value.ToString()));
 
             var token = new JwtSecurityToken(
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Issuer"],
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(30),
+                expires: DateTime.UtcNow.AddMinutes(30),
                 signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
-
     }
 }
