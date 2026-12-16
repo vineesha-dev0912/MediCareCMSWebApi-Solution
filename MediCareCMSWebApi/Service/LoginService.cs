@@ -14,19 +14,17 @@ namespace MediCareCMSWebApi.Service
             _logger = logger;
         }
 
-        public User AuthenticateUser(string username, string password)
+        public User? AuthenticateUser(string username, string password)
         {
             var user = _loginRepository.ValidateUser(username, password);
 
-            if(user == null)
+            if (user == null)
             {
-                _logger.LogWarning($"Authentication failed for user: {username}. Invalid username");
-                throw new UnauthorizedAccessException("Invalid username or password");
+                _logger.LogWarning("Authentication failed for user {Username}", username);
+                return null;
             }
 
-            //logging in 
-
-            _logger.LogInformation($"User {username} successfully authenticated.");
+            _logger.LogInformation("User {Username} successfully authenticated.", username);
             return user;
         }
     }

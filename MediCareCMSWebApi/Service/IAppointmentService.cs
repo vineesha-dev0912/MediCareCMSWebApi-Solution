@@ -9,7 +9,7 @@ namespace MediCareCMSWebApi.Service
         Task<Appointment> GetAppointmentByIdAsync(int appointmentId);
         Task<List<AppointmentDto>> GetAppointmentsForDoctorAsync(int doctorId);
         Task<int> ScheduleAppointmentAsync(Appointment appointment);
-        Task<bool> UpdateAppointmentAsync(int AppointmentId, Appointment appointment);
+        Task<bool> UpdateAppointmentAsync(int appointmentId, AppointmentUpdateViewModel update);
         Task<bool> DeleteAppointmentAsync(int appointmentId);
         Task<int> ScheduleAppointmentAsync(AppointmentViewModel dto);
     }

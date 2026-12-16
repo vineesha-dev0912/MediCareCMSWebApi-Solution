@@ -9,19 +9,23 @@ namespace MediCareCMSWebApi.Controllers
 {
     [ApiController]
     [Route("api/receptionist")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Receptionist,Admin")]
     public class ReceptionistController : ControllerBase
     {
         private readonly IPatientService _patientService;
         private readonly IAppointmentService _appointmentService;
         private readonly IBillingService _billingService;
         private readonly MediCareDbContext _context;
+        private readonly ILogger<ReceptionistController> _logger;
 
         public ReceptionistController(
             IPatientService patientService,
             IAppointmentService appointmentService,
             IBillingService billingService,
-            MediCareDbContext context)
+            MediCareDbContext context,
+            ILogger<ReceptionistController> logger)
         {
+            _logger = logger;
             _patientService = patientService;
             _appointmentService = appointmentService;
             _billingService = billingService;
@@ -155,19 +159,13 @@ namespace MediCareCMSWebApi.Controllers
 
             try
             {
-                var dateOnly = appointmentDto.AppointmentDate.Date;
-
-                int existingCount = _context.Appointments
-                                .Count(a => a.DoctorId == appointmentDto.DoctorId && a.AppointmentDate.Date == dateOnly);
-
-                var tokenNumber = existingCount + 1;
+                // The token number is assigned by the repository, inside a transaction.
                 var appointment = new Appointment
                 {
                     AppointmentDate = appointmentDto.AppointmentDate.Date,       // Strip time if needed
                     AppointmentTime = !string.IsNullOrWhiteSpace(appointmentDto.AppointmentTime)
                         ? appointmentDto.AppointmentTime
                         : throw new ArgumentException("AppointmentTime is required."),
-                    TokenNumber = tokenNumber,
                     PatientId = appointmentDto.PatientId,
                     DoctorId = appointmentDto.DoctorId,
                     ReceptionistId = appointmentDto.ReceptionistId,
@@ -186,8 +184,7 @@ namespace MediCareCMSWebApi.Controllers
             }
             catch (Exception ex)
             {
-                // Log exception
-                Console.WriteLine(ex);
+                _logger.LogError(ex, "Scheduling an appointment failed");
                 return StatusCode(500, "An unexpected error occurred.");
             }
         }
@@ -195,20 +192,14 @@ namespace MediCareCMSWebApi.Controllers
 
         // PUT: api/Receptionist/appointments/{id}
         [HttpPut("appointments/{id}")]
-        public async Task<IActionResult> UpdateAppointment(int id, [FromBody] Appointment appointment)
+        public async Task<IActionResult> UpdateAppointment(int id, [FromBody] AppointmentUpdateViewModel update)
         {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
-            var existingAppointment = await _appointmentService.GetAppointmentByIdAsync(id);
-            if (existingAppointment == null)
-                return NotFound();
-
-            appointment.AppointmentId = id; // if needed, set the ID
-
-            var updated = await _appointmentService.UpdateAppointmentAsync(id, appointment);
+            var updated = await _appointmentService.UpdateAppointmentAsync(id, update);
             if (!updated)
-                return StatusCode(500, "Failed to update appointment");
+                return NotFound();
 
             var updatedAppointment = await _appointmentService.GetAppointmentByIdAsync(id);
             return Ok(updatedAppointment);

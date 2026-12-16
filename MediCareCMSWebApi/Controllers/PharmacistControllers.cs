@@ -8,6 +8,7 @@ using static MediCareCMSWebApi.ViewModel.LabTechnicianViewModels;
 namespace MediCareCMSWebApi.Controllers
 {
     [Route("api/[controller]")]
+    [Microsoft.AspNetCore.Authorization.Authorize]
     [ApiController]
     public class PharmacistControllers : ControllerBase
     {
@@ -25,6 +26,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region AddMedicine
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpPost("medicine")]
         public async Task<IActionResult> AddMedicine([FromBody] MedicineViewModel model)
         {
@@ -35,6 +37,7 @@ namespace MediCareCMSWebApi.Controllers
         #endregion
 
         #region View All medicines
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Doctor,Admin")]
         [HttpGet("all-medicines")]
         public async Task<IActionResult> GetAllMedicines()
         {
@@ -45,6 +48,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region GetMedicineById
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("medicine/{id}")]
         public async Task<IActionResult> GetMedicineById(int id)
         {
@@ -57,6 +61,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region GetAllPrescriptions
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("prescriptions")]
         public async Task<IActionResult> GetAllPrescriptions()
         {
@@ -68,6 +73,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region GetPrescriptionById
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("prescription/{id}")]
         public async Task<IActionResult> GetPrescriptionById(int id)
         {
@@ -80,6 +86,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region GetPatientHistory
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("history/{patientId}")]
         public async Task<IActionResult> GetPatientHistory(int patientId)
         {
@@ -91,6 +98,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #region history
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("history/all")]
         public async Task<IActionResult> GetAllPatientHistories()
         {
@@ -102,6 +110,7 @@ namespace MediCareCMSWebApi.Controllers
 
         #endregion
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpPut("issue-medicine/{prescribedMedicineId}")]
         public async Task<IActionResult> IssueMedicine(int prescribedMedicineId)
         {
@@ -114,6 +123,7 @@ namespace MediCareCMSWebApi.Controllers
         }
 
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("bill-history")]
         public async Task<IActionResult> GetAll()
         {
@@ -121,6 +131,7 @@ namespace MediCareCMSWebApi.Controllers
             return Ok(bills);
         }
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpPost("bill")]
         public async Task<IActionResult> GeneratePharmacyBill([FromBody] PharmacyBillViewModel model)
         {
@@ -138,6 +149,7 @@ namespace MediCareCMSWebApi.Controllers
 
 
 
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Pharmacist,Admin")]
         [HttpGet("bill/by-prescribed-medicine/{pmId}")]
         public async Task<IActionResult> GetBillByPrescribedMedicineId(int pmId)
         {
